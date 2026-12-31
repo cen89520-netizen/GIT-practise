@@ -26,8 +26,20 @@ def balances(members, expenses):
     return result
 
 
+def validate(members, expenses):
+    """檢查名單與帳目，避免算出錯誤的轉帳結果。"""
+    if not members or len(set(members)) != len(members):
+        raise ValueError("成員名單不可空白或重複")
+    for e in expenses:
+        if e["payer"] not in members:
+            raise ValueError(f"付款人不在名單中：{e['payer']}")
+        if type(e["amount"]) is not int or e["amount"] <= 0:
+            raise ValueError(f"金額必須是正整數：{e['item']}")
+
+
 def settle(members, expenses):
     """產生轉帳清單：每次由欠最多的人付給應收最多的人。"""
+    validate(members, expenses)
     left = balances(members, expenses)
     transfers = []
     while any(left.values()):
