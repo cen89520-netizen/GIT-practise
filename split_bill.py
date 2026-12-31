@@ -26,9 +26,25 @@ def balances(members, expenses):
     return result
 
 
+def settle(members, expenses):
+    """產生轉帳清單：每次由欠最多的人付給應收最多的人。"""
+    left = balances(members, expenses)
+    transfers = []
+    while any(left.values()):
+        debtor = min(left, key=left.get)
+        creditor = max(left, key=left.get)
+        amount = min(-left[debtor], left[creditor])
+        left[debtor] += amount
+        left[creditor] -= amount
+        transfers.append((debtor, creditor, amount))
+    return transfers
+
+
 if __name__ == "__main__":
     print(f"總花費：{total_cost(EXPENSES)} 元")
     for name, share in split_shares(MEMBERS, EXPENSES).items():
         print(f"{name} 應分攤：{share} 元")
     for name, value in balances(MEMBERS, EXPENSES).items():
         print(f"{name} 差額：{value:+d} 元")
+    for debtor, creditor, amount in settle(MEMBERS, EXPENSES):
+        print(f"{debtor} 付給 {creditor} {amount} 元")
