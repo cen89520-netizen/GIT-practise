@@ -18,7 +18,17 @@ def split_shares(members, expenses):
     return {m: base + (1 if i < extra else 0) for i, m in enumerate(members)}
 
 
+def balances(members, expenses):
+    """已付金額減去應分攤金額：正數可收回，負數要補錢。"""
+    result = {m: -share for m, share in split_shares(members, expenses).items()}
+    for e in expenses:
+        result[e["payer"]] += e["amount"]
+    return result
+
+
 if __name__ == "__main__":
     print(f"總花費：{total_cost(EXPENSES)} 元")
     for name, share in split_shares(MEMBERS, EXPENSES).items():
         print(f"{name} 應分攤：{share} 元")
+    for name, value in balances(MEMBERS, EXPENSES).items():
+        print(f"{name} 差額：{value:+d} 元")
