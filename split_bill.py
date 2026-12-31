@@ -1,0 +1,24 @@
+"""旅遊分帳小工具：記錄誰先付了多少錢，計算每人該分攤的金額。"""
+
+MEMBERS = ["小安", "小柏", "小晴"]
+EXPENSES = [
+    {"payer": "小安", "item": "民宿", "amount": 3600},
+    {"payer": "小柏", "item": "晚餐", "amount": 1250},
+    {"payer": "小晴", "item": "車票", "amount": 850},
+]
+
+
+def total_cost(expenses):
+    return sum(e["amount"] for e in expenses)
+
+
+def split_shares(members, expenses):
+    """平均分攤；除不盡的零頭由排在前面的人各多付 1 元。"""
+    base, extra = divmod(total_cost(expenses), len(members))
+    return {m: base + (1 if i < extra else 0) for i, m in enumerate(members)}
+
+
+if __name__ == "__main__":
+    print(f"總花費：{total_cost(EXPENSES)} 元")
+    for name, share in split_shares(MEMBERS, EXPENSES).items():
+        print(f"{name} 應分攤：{share} 元")
