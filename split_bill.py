@@ -52,11 +52,18 @@ def settle(members, expenses):
     return transfers
 
 
+def make_report(members, expenses):
+    """整理成一份可以直接貼到群組的分帳報告。"""
+    validate(members, expenses)
+    lines = [f"總花費：{total_cost(expenses)} 元（{len(members)} 人）", "", "【每人狀況】"]
+    shares = split_shares(members, expenses)
+    for name, value in balances(members, expenses).items():
+        lines.append(f"{name}：應分攤 {shares[name]} 元，差額 {value:+d} 元")
+    lines += ["", "【轉帳方式】"]
+    transfers = settle(members, expenses)
+    lines += [f"{d} 付給 {c} {a} 元" for d, c, a in transfers] or ["不用轉帳"]
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
-    print(f"總花費：{total_cost(EXPENSES)} 元")
-    for name, share in split_shares(MEMBERS, EXPENSES).items():
-        print(f"{name} 應分攤：{share} 元")
-    for name, value in balances(MEMBERS, EXPENSES).items():
-        print(f"{name} 差額：{value:+d} 元")
-    for debtor, creditor, amount in settle(MEMBERS, EXPENSES):
-        print(f"{debtor} 付給 {creditor} {amount} 元")
+    print(make_report(MEMBERS, EXPENSES))
