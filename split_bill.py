@@ -20,9 +20,9 @@ def split_shares(members, expenses):
 
 def balances(members, expenses):
     """已付金額減去應分攤金額：正數可收回，負數要補錢。"""
-    result = {m: share for m, share in split_shares(members, expenses).items()}
+    result = {m: -share for m, share in split_shares(members, expenses).items()}
     for e in expenses:
-        result[e["payer"]] -= e["amount"]
+        result[e["payer"]] += e["amount"]
     return result
 
 
